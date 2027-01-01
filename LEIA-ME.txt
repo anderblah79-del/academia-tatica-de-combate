@@ -57,6 +57,7 @@ Esta implementação usa a WhatsApp Cloud API oficial da Meta.
 - Quando pagar, clique em "Dar baixa" no painel ou "Recebido" na lista financeira.
 - Registre compras e demais custos como "Despesa / compra".
 - Registre taxas de faixa/exame como categoria "Graduação".
+- Use "Excluir" nas listas para remover um aluno ou uma movimentação; a ação pede confirmação. Excluir um aluno mantém o histórico financeiro, mas remove o vínculo com ele.
 
 OBSERVAÇÕES
 - O app não gera mensalidades automaticamente ainda: registre cada cobrança pendente por aluno e competência.
