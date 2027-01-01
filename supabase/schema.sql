@@ -9,7 +9,7 @@ create table if not exists public.students (
   modality text,
   belt text,
   monthly_fee numeric(10,2) not null default 0,
-  due_day int not null default 10 check (due_day between 1 and 28),
+  due_day int not null default 10 check (due_day between 1 and 31),
   active boolean not null default true,
   created_at timestamptz not null default now()
 );

@@ -72,6 +72,11 @@
 
       <section id="financePage" class="page d-none">
         <div class="section-actions"><p>Registre mensalidades, graduações e uniformes; cada parcela pode ser baixada individualmente.</p><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#entryModal">+ Nova cobrança / recebimento</button></div>
+        <div class="finance-filter">
+          <label for="financeMonth" class="form-label mb-0">Mostrar movimentações do mês</label>
+          <input id="financeMonth" class="form-control" type="month" aria-label="Filtrar movimentações por mês">
+          <button id="financeAllMonths" class="btn btn-outline-dark" type="button">Todos os meses</button>
+        </div>
         <div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Aluno</th><th>Valor</th><th>Status</th><th>Pagamento</th><th>Ação</th></tr></thead><tbody id="entriesTable"></tbody></table></div></div>
       </section>
 
@@ -96,7 +101,7 @@
           <div class="col-md-4"><label class="form-label">Modalidade</label><input id="studentModality" class="form-control" value="Krav Maga" readonly></div>
           <div class="col-md-4"><label class="form-label">Faixa / graduação</label><select id="studentBelt" class="form-select"><option>Branca</option><option>Amarela</option><option>Alaranjada (Laranja)</option><option>Bordô</option><option>Verde</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Marrom ponta preta (Marrom II)</option><option>Preta</option></select></div>
           <div class="col-md-4"><label class="form-label">Mensalidade (R$)</label><input id="studentFee" type="number" min="0" step="0.01" class="form-control" value="0"></div>
-          <div class="col-md-4"><label class="form-label">Dia de vencimento</label><select id="studentDue" class="form-select"><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>28</option></select></div>
+          <div class="col-md-4"><label class="form-label" for="studentDue">Dia de vencimento</label><input id="studentDue" type="number" min="1" max="31" step="1" class="form-control" value="10" required></div>
           <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input id="studentActive" class="form-check-input" type="checkbox" checked><label class="form-check-label">Aluno ativo</label></div></div>
         </div>
       </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-accent">Salvar aluno</button></div>

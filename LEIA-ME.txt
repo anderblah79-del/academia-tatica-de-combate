@@ -5,6 +5,7 @@ O que já está incluído
 - Login de administrador.
 - Cadastro e edição de alunos.
 - Modalidades, faixa, telefone, valor mensal e dia de vencimento.
+- Dia de vencimento configurável entre 1 e 31; a lista financeira pode ser filtrada por mês.
 - Lançamento de receitas, despesas e cobranças pendentes.
 - Painel com receitas, despesas, saldo e cobranças atrasadas.
 - Baixa de cobrança pendente como recebida.
@@ -23,6 +24,7 @@ O GitHub Pages sozinho não executa tarefas agendadas nem guarda segredos.
 - Em Project Settings > API, copie Project URL e anon/public key.
 - Cole esses dois valores em config.js.
 - Não use a service_role key em config.js.
+- Se o banco já foi criado, execute também supabase/atualizacao-vencimento.sql para liberar os dias 29, 30 e 31.
 
 2) PUBLICAR NO GITHUB PAGES
 - Envie todos os arquivos desta pasta para a raiz de um repositório GitHub.
