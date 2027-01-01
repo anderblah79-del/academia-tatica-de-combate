@@ -10,10 +10,10 @@ O que já está incluído
 - Painel com receitas, despesas, saldo e cobranças atrasadas.
 - Baixa de cobrança pendente como recebida.
 - Layout responsivo e estrutura PWA para instalação no celular.
-- Função de servidor preparada para avisar somente o administrador por WhatsApp.
+- Função de servidor preparada para avisar somente o administrador por e-mail.
 - Não há módulo de relatórios, conforme solicitado.
 
-IMPORTANTE: o WhatsApp automático exige configuração externa.
+IMPORTANTE: o e-mail automático exige configuração externa.
 O GitHub Pages sozinho não executa tarefas agendadas nem guarda segredos.
 
 1) CRIAR O BANCO ONLINE
@@ -34,21 +34,22 @@ O GitHub Pages sozinho não executa tarefas agendadas nem guarda segredos.
 - Aguarde a publicação e abra o endereço fornecido pelo GitHub Pages.
 - Para testar localmente, não abra index.html por file://; publique ou use um servidor local.
 
-3) CONFIGURAR WHATSAPP ADMINISTRATIVO
-Esta implementação usa a WhatsApp Cloud API oficial da Meta.
-- Configure uma conta Meta Business e um número habilitado para WhatsApp Cloud API.
+3) CONFIGURAR AVISOS POR E-MAIL
+Esta implementação usa o serviço de envio Resend.
+- Crie uma conta no Resend e configure/verifique um domínio ou endereço de envio.
 - No Supabase CLI, faça login e vincule o projeto.
 - Publique a função:
-  supabase functions deploy daily-whatsapp-alert
-- Cadastre secrets no Supabase (Edge Functions > Secrets):
-  WHATSAPP_TOKEN = token de acesso da Cloud API
-  WHATSAPP_PHONE_NUMBER_ID = ID do número remetente da API
-  ADMIN_WHATSAPP = seu telefone com código do país, somente números (ex.: 5515999999999)
+  supabase functions deploy daily-email-alert
+- Cadastre estes secrets no Supabase (Edge Functions > Secrets):
+  RESEND_API_KEY = chave de API do Resend
+  RESEND_FROM = remetente verificado (ex.: Academia Tática <avisos@seudominio.com>)
+  ADMIN_EMAIL = o mesmo e-mail usado para entrar no app
   SUPABASE_URL = URL do projeto
   SUPABASE_SERVICE_ROLE_KEY = chave service_role do projeto
 - Configure uma chamada agendada diária para a função (Supabase Cron/pg_cron ou serviço de agendamento).
-- O número ADMIN_WHATSAPP é o destino. Os telefones dos alunos não são usados para envio.
-- Dependendo da configuração e da janela de atendimento da Meta, mensagens iniciadas pela empresa podem exigir modelo de mensagem aprovado. Verifique as regras atuais da Meta.
+- O ADMIN_EMAIL é o único destinatário; nenhum e-mail de cobrança é enviado aos alunos.
+- Depois de ativar o novo envio, desative o agendamento antigo e remova a Edge Function antiga com `supabase functions delete daily-whatsapp-alert`. Apague também o agendamento antigo e os secrets `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` e `ADMIN_WHATSAPP` para não continuar enviando pelo WhatsApp.
+- O Resend pode limitar destinatários ou remetentes enquanto a conta/domínio não estiver verificada; conclua a verificação no painel do serviço.
 
 4) COMO USAR
 - Entre com o usuário administrador.
@@ -63,5 +64,5 @@ OBSERVAÇÕES
 - O app não gera mensalidades automaticamente ainda: registre cada cobrança pendente por aluno e competência.
 - A baixa altera a cobrança pendente para recebida e mantém a data original no histórico.
 - A função diária consulta pendências vencidas de todos os registros no banco. Para uso com mais de um administrador/academia, é necessário separar a consulta por academia/tenant antes de ativar.
-- Mantenha o projeto Supabase e a conta Meta protegidos. Nunca compartilhe tokens.
+- Mantenha o projeto Supabase e a conta Resend protegidos. Nunca compartilhe chaves.
 - A interface usa Bootstrap por CDN; é necessário internet para carregar o Bootstrap na primeira visita.

@@ -83,9 +83,9 @@
       <section id="settingsPage" class="page d-none">
         <div class="panel settings-panel">
           <h2>Configurações</h2>
-          <p class="text-secondary">Avisos administrativos pelo WhatsApp</p>
-          <div class="notice"><b>Os avisos serão enviados somente para o administrador.</b><br>O sistema poderá enviar avisos de mensalidades, graduações e uniformes vencidos para o administrador, conforme a frequência configurada no servidor. Nenhuma mensagem de cobrança será enviada aos alunos.</div>
-          <p class="small text-secondary mt-3 mb-0">Para ativar, siga o arquivo LEIA-ME e configure a API oficial do WhatsApp no Supabase. Não coloque tokens nesta página.</p>
+          <p class="text-secondary">Avisos administrativos por e-mail</p>
+          <div class="notice"><b>Os avisos serão enviados somente para o administrador.</b><br>O sistema poderá enviar avisos de mensalidades, graduações e uniformes vencidos para o e-mail da conta administradora, conforme a frequência configurada no servidor. Nenhuma mensagem será enviada aos alunos.</div>
+          <p class="small text-secondary mt-3 mb-0">Para ativar, configure o Resend e agende a Edge Function conforme o arquivo LEIA-ME. Não coloque chaves de API nesta página.</p>
           <hr><div class="small text-secondary">Conta conectada: <span id="accountEmail"></span></div>
         </div>
       </section>
