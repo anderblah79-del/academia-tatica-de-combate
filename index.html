@@ -52,9 +52,9 @@
       <section id="dashboardPage" class="page">
         <div class="row g-3 mb-4">
           <div class="col-6 col-xl-3"><div class="metric"><span>Receitas recebidas</span><strong id="incomeTotal">R$ 0,00</strong><small>Neste mês</small></div></div>
-          <div class="col-6 col-xl-3"><div class="metric"><span>Despesas</span><strong id="expenseTotal">R$ 0,00</strong><small>Neste mês</small></div></div>
-          <div class="col-6 col-xl-3"><div class="metric"><span>Saldo</span><strong id="balanceTotal">R$ 0,00</strong><small>Neste mês</small></div></div>
-          <div class="col-6 col-xl-3"><div class="metric metric-alert"><span>Mensalidades atrasadas</span><strong id="lateTotal">0</strong><small>Precisam de atenção</small></div></div>
+          <div class="col-6 col-xl-3"><div class="metric"><span>Mensalidades recebidas</span><strong id="monthlyTotal">R$ 0,00</strong><small>Neste mês</small></div></div>
+          <div class="col-6 col-xl-3"><div class="metric"><span>Graduações + uniformes</span><strong id="extrasTotal">R$ 0,00</strong><small>Neste mês</small></div></div>
+          <div class="col-6 col-xl-3"><div class="metric metric-alert"><span>Pagamentos em atraso</span><strong id="lateTotal">0</strong><small>Precisam de atenção</small></div></div>
         </div>
         <div class="panel">
           <div class="panel-title"><h2>Mensalidades em atraso</h2><span class="tag">ACOMPANHAMENTO</span></div>
@@ -63,20 +63,20 @@
       </section>
 
       <section id="studentsPage" class="page d-none">
-        <div class="section-actions"><p>Cadastro, modalidade, graduação e mensalidade de cada aluno.</p><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#studentModal">+ Novo aluno</button></div>
+        <div class="section-actions"><p>Cadastro de alunos e graduação de Krav Maga.</p><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#studentModal">+ Novo aluno</button></div>
         <div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Aluno</th><th>Telefone</th><th>Modalidade</th><th>Faixa</th><th>Mensalidade</th><th>Venc.</th><th>Situação</th><th></th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
       </section>
 
       <section id="financePage" class="page d-none">
-        <div class="section-actions"><p>Registre recebimentos, cobranças pendentes e despesas.</p><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#entryModal">+ Nova movimentação</button></div>
-        <div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Aluno</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="entriesTable"></tbody></table></div></div>
+        <div class="section-actions"><p>Registre mensalidades, graduações e uniformes; cada parcela pode ser baixada individualmente.</p><button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#entryModal">+ Nova cobrança / recebimento</button></div>
+        <div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Aluno</th><th>Valor</th><th>Status</th><th>Pagamento</th><th>Ação</th></tr></thead><tbody id="entriesTable"></tbody></table></div></div>
       </section>
 
       <section id="settingsPage" class="page d-none">
         <div class="panel settings-panel">
           <h2>Configurações</h2>
           <p class="text-secondary">Avisos administrativos pelo WhatsApp</p>
-          <div class="notice"><b>Os avisos serão enviados somente para o administrador.</b><br>O sistema pode enviar diariamente uma lista de mensalidades vencidas para o número configurado no servidor. Nenhuma mensagem de cobrança será enviada aos alunos.</div>
+          <div class="notice"><b>Os avisos serão enviados somente para o administrador.</b><br>O sistema poderá enviar avisos de mensalidades, graduações e uniformes vencidos para o administrador, conforme a frequência configurada no servidor. Nenhuma mensagem de cobrança será enviada aos alunos.</div>
           <p class="small text-secondary mt-3 mb-0">Para ativar, siga o arquivo LEIA-ME e configure a API oficial do WhatsApp no Supabase. Não coloque tokens nesta página.</p>
           <hr><div class="small text-secondary">Conta conectada: <span id="accountEmail"></span></div>
         </div>
@@ -90,8 +90,8 @@
         <div class="row g-3">
           <div class="col-md-6"><label class="form-label">Nome completo *</label><input id="studentName" class="form-control" required></div>
           <div class="col-md-6"><label class="form-label">Telefone / WhatsApp</label><input id="studentPhone" class="form-control" placeholder="(15) 99999-9999"></div>
-          <div class="col-md-4"><label class="form-label">Modalidade</label><input id="studentModality" class="form-control" placeholder="Jiu-Jitsu"></div>
-          <div class="col-md-4"><label class="form-label">Faixa / graduação</label><input id="studentBelt" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label">Modalidade</label><input id="studentModality" class="form-control" value="Krav Maga" readonly></div>
+          <div class="col-md-4"><label class="form-label">Faixa / graduação</label><select id="studentBelt" class="form-select"><option>Branca</option><option>Amarela</option><option>Alaranjada (Laranja)</option><option>Bordô</option><option>Verde</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Marrom ponta preta (Marrom II)</option><option>Preta</option></select></div>
           <div class="col-md-4"><label class="form-label">Mensalidade (R$)</label><input id="studentFee" type="number" min="0" step="0.01" class="form-control" value="0"></div>
           <div class="col-md-4"><label class="form-label">Dia de vencimento</label><select id="studentDue" class="form-select"><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>28</option></select></div>
           <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input id="studentActive" class="form-check-input" type="checkbox" checked><label class="form-check-label">Aluno ativo</label></div></div>
@@ -103,11 +103,11 @@
   <div class="modal fade" id="entryModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <form id="entryForm"><div class="modal-header"><h5 class="modal-title">Nova movimentação</h5><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
-        <div class="mb-3"><label class="form-label">Tipo *</label><select id="entryType" class="form-select"><option value="income">Receita recebida</option><option value="pending">Cobrança pendente</option><option value="expense">Despesa / compra</option></select></div>
-        <div class="mb-3"><label class="form-label">Categoria *</label><select id="entryCategory" class="form-select"><option>Mensalidade</option><option>Graduação</option><option>Compra de materiais</option><option>Manutenção</option><option>Outras despesas</option><option>Outras receitas</option></select></div>
-        <div class="mb-3"><label class="form-label">Descrição *</label><input id="entryDescription" class="form-control" required placeholder="Ex.: Mensalidade - janeiro"></div>
-        <div class="mb-3"><label class="form-label">Aluno (opcional)</label><select id="entryStudent" class="form-select"><option value="">Sem aluno vinculado</option></select></div>
-        <div class="row"><div class="col-6 mb-3"><label class="form-label">Valor (R$) *</label><input id="entryAmount" class="form-control" type="number" min=".01" step=".01" required></div><div class="col-6 mb-3"><label class="form-label">Data / vencimento *</label><input id="entryDate" class="form-control" type="date" required></div></div>
+        <div class="mb-3"><label class="form-label">Categoria *</label><select id="entryCategory" class="form-select"><option>Mensalidade</option><option>Graduação</option><option>Uniforme</option></select></div>
+        <div class="mb-3"><label class="form-label">Descrição *</label><input id="entryDescription" class="form-control" required placeholder="Ex.: Mensalidade janeiro / Faixa amarela / Uniforme"></div>
+        <div class="mb-3"><label class="form-label">Aluno *</label><select id="entryStudent" class="form-select" required><option value="">Selecione o aluno</option></select></div>
+        <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Valor total (R$) *</label><input id="entryAmount" class="form-control" type="number" min=".01" step=".01" required></div><div class="col-md-6 mb-3"><label class="form-label">Número de parcelas</label><input id="entryInstallments" class="form-control" type="number" min="1" max="36" value="1" required></div><div class="col-12 mb-3"><label class="form-label">Primeiro vencimento *</label><input id="entryDate" class="form-control" type="date" required></div></div>
+        <div class="notice small">O valor será dividido automaticamente em parcelas. Cada parcela terá vencimento e baixa independentes.</div>
       </div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-accent">Salvar</button></div>
     </form>
   </div></div></div>

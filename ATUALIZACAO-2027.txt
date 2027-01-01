@@ -1,0 +1,26 @@
+ATUALIZAÇÃO - ACADEMIA TÁTICA DE COMBATE
+
+Esta versão mantém o projeto Supabase e os cadastros existentes.
+
+ANTES DE PUBLICAR:
+1. Faça uma cópia/backup do repositório atual.
+2. No Supabase, abra SQL Editor > New query.
+3. Abra o arquivo supabase/atualizacao-financeiro.sql, copie todo o conteúdo e execute.
+4. Substitua os arquivos do site pelos arquivos desta pasta (mantenha seu config.js com a URL e a chave Publishable já configuradas).
+5. Publique novamente pelo GitHub Pages e atualize o site no navegador.
+
+O QUE MUDOU:
+- Modalidade fixa em Krav Maga.
+- Graduações: Branca, Amarela, Alaranjada (Laranja), Bordô, Verde, Azul, Roxa, Marrom, Marrom ponta preta (Marrom II) e Preta.
+- Financeiro sem novas despesas: mensalidade, graduação e uniforme.
+- Cobranças podem ser divididas em até 36 parcelas mensais.
+- Cada parcela tem seu próprio vencimento e pode ser baixada individualmente.
+- Na baixa, o administrador informa a forma de pagamento; ficam registrados método e data/hora.
+- Painel exibe total recebido, mensalidades recebidas, graduações/uniformes e pagamentos atrasados.
+
+IMPORTANTE:
+- O arquivo config.js contém suas credenciais públicas de conexão; mantenha a sua cópia local. Não use service_role/secret no navegador.
+- O SQL é aditivo e não apaga os registros existentes.
+- Cobranças recorrentes mensais ainda devem ser lançadas pelo administrador; geração automática de mensalidades é uma melhoria posterior.
+- A integração WhatsApp depende de configurar e agendar a Edge Function no Supabase. A interface de alertas não ativa o envio sozinha.
+- Para corrigir uma baixa feita por engano, faça a correção diretamente no Supabase por enquanto; tela de estorno auditável será adicionada numa próxima etapa.
