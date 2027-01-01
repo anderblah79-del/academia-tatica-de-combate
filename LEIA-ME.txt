@@ -1,0 +1,64 @@
+ACADEMIA TÁTICA DE COMBATE — CONTROLE FINANCEIRO
+================================================
+
+O que já está incluído
+- Login de administrador.
+- Cadastro e edição de alunos.
+- Modalidades, faixa, telefone, valor mensal e dia de vencimento.
+- Lançamento de receitas, despesas e cobranças pendentes.
+- Painel com receitas, despesas, saldo e cobranças atrasadas.
+- Baixa de cobrança pendente como recebida.
+- Layout responsivo e estrutura PWA para instalação no celular.
+- Função de servidor preparada para avisar somente o administrador por WhatsApp.
+- Não há módulo de relatórios, conforme solicitado.
+
+IMPORTANTE: o WhatsApp automático exige configuração externa.
+O GitHub Pages sozinho não executa tarefas agendadas nem guarda segredos.
+
+1) CRIAR O BANCO ONLINE
+- Crie um projeto em https://supabase.com
+- No painel, abra SQL Editor.
+- Execute o conteúdo de supabase/schema.sql.
+- Em Authentication > Users, crie seu usuário administrador (e-mail e senha).
+- Em Project Settings > API, copie Project URL e anon/public key.
+- Cole esses dois valores em config.js.
+- Não use a service_role key em config.js.
+
+2) PUBLICAR NO GITHUB PAGES
+- Envie todos os arquivos desta pasta para a raiz de um repositório GitHub.
+- Abra Settings > Pages.
+- Em Build and deployment, escolha Deploy from a branch.
+- Selecione a branch main e a pasta /(root), depois Save.
+- Aguarde a publicação e abra o endereço fornecido pelo GitHub Pages.
+- Para testar localmente, não abra index.html por file://; publique ou use um servidor local.
+
+3) CONFIGURAR WHATSAPP ADMINISTRATIVO
+Esta implementação usa a WhatsApp Cloud API oficial da Meta.
+- Configure uma conta Meta Business e um número habilitado para WhatsApp Cloud API.
+- No Supabase CLI, faça login e vincule o projeto.
+- Publique a função:
+  supabase functions deploy daily-whatsapp-alert
+- Cadastre secrets no Supabase (Edge Functions > Secrets):
+  WHATSAPP_TOKEN = token de acesso da Cloud API
+  WHATSAPP_PHONE_NUMBER_ID = ID do número remetente da API
+  ADMIN_WHATSAPP = seu telefone com código do país, somente números (ex.: 5515999999999)
+  SUPABASE_URL = URL do projeto
+  SUPABASE_SERVICE_ROLE_KEY = chave service_role do projeto
+- Configure uma chamada agendada diária para a função (Supabase Cron/pg_cron ou serviço de agendamento).
+- O número ADMIN_WHATSAPP é o destino. Os telefones dos alunos não são usados para envio.
+- Dependendo da configuração e da janela de atendimento da Meta, mensagens iniciadas pela empresa podem exigir modelo de mensagem aprovado. Verifique as regras atuais da Meta.
+
+4) COMO USAR
+- Entre com o usuário administrador.
+- Cadastre seus alunos.
+- Para mensalidades ainda não pagas, registre uma movimentação do tipo "Cobrança pendente", vinculando o aluno e informando o vencimento.
+- Quando pagar, clique em "Dar baixa" no painel ou "Recebido" na lista financeira.
+- Registre compras e demais custos como "Despesa / compra".
+- Registre taxas de faixa/exame como categoria "Graduação".
+
+OBSERVAÇÕES
+- O app não gera mensalidades automaticamente ainda: registre cada cobrança pendente por aluno e competência.
+- A baixa altera a cobrança pendente para recebida e mantém a data original no histórico.
+- A função diária consulta pendências vencidas de todos os registros no banco. Para uso com mais de um administrador/academia, é necessário separar a consulta por academia/tenant antes de ativar.
+- Mantenha o projeto Supabase e a conta Meta protegidos. Nunca compartilhe tokens.
+- A interface usa Bootstrap por CDN; é necessário internet para carregar o Bootstrap na primeira visita.

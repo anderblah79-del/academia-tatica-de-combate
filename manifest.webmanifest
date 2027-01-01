@@ -1,0 +1,9 @@
+{
+  "name": "Academia Tática de Combate",
+  "short_name": "Tática de Combate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [{"src":"logo.png","sizes":"512x512","type":"image/png","purpose":"any"}]
+}
