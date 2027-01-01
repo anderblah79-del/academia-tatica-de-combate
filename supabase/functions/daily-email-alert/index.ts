@@ -1,80 +1,177 @@
-// Envia um resumo diário de atrasos somente ao e-mail do administrador.
-// Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY,
-// RESEND_FROM e ADMIN_EMAIL nos secrets da Edge Function.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-Deno.serve(async () => {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM");
-  const adminEmail = Deno.env.get("ADMIN_EMAIL");
-  if (!supabaseUrl || !serviceRoleKey || !apiKey || !from || !adminEmail) {
-    return new Response("Configure os secrets do Supabase e do Resend.", { status: 500 });
+Deno.serve(async (req) => {
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const resendKey = Deno.env.get("RESEND_API_KEY")!;
+    const resendFrom = Deno.env.get("RESEND_FROM")!;
+    const adminEmail = Deno.env.get("ADMIN_EMAIL")!;
+
+    if (!supabaseUrl || !serviceKey || !resendKey || !resendFrom || !adminEmail) {
+      throw new Error("Faltam configurações obrigatórias.");
+    }
+
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    // Data atual no horário de Brasília
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+    // Busca cobranças vencidas ainda não pagas
+    const { data: pending, error } = await supabase
+      .from("finance_entries")
+      .select("description, amount, entry_date, category, students(name)")
+      .eq("type", "pending")
+      .lt("entry_date", today)
+      .order("entry_date", { ascending: true });
+
+    if (error) throw error;
+
+    // Não envia e-mail quando não existem pendências
+    if (!pending || pending.length === 0) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "Nenhuma cobrança em atraso.",
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    const money = (value: number) =>
+      Number(value).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+
+    const dateBR = (value: string) =>
+      new Date(value + "T12:00:00").toLocaleDateString("pt-BR");
+
+    const escapeHtml = (value: string) =>
+      String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char]!);
+
+    const categories = [
+      "Mensalidade",
+      "Graduação",
+      "Uniforme",
+    ];
+
+    const grouped = categories.map((category) => {
+      const items = pending.filter(
+        (entry) => entry.category === category,
+      );
+
+      const total = items.reduce(
+        (sum, entry) => sum + Number(entry.amount),
+        0,
+      );
+
+      return { category, items, total };
+    });
+
+    const totalGeneral = pending.reduce(
+      (sum, entry) => sum + Number(entry.amount),
+      0,
+    );
+
+    const rows = grouped
+      .filter((group) => group.items.length > 0)
+      .map((group) => `
+        <h3>${group.category}</h3>
+        <p>
+          ${group.items.map((entry) => `
+            <strong>${escapeHtml(entry.students?.name || "Aluno não identificado")}</strong><br>
+            ${escapeHtml(entry.description)}<br>
+            Vencimento: ${dateBR(entry.entry_date)}<br>
+            Valor: ${money(Number(entry.amount))}
+            <br><br>
+          `).join("")}
+        </p>
+        <strong>Subtotal: ${money(group.total)}</strong>
+      `)
+      .join("<hr>");
+
+    const html = `
+      <div style="font-family:Arial,sans-serif;color:#222;max-width:650px">
+        <h2 style="color:#b58a32">
+          Academia Tática de Combate
+        </h2>
+
+        <h3>Aviso diário de cobranças em atraso</h3>
+
+        <p>Foram identificadas cobranças vencidas e ainda pendentes:</p>
+
+        ${rows}
+
+        <hr>
+
+        <h2>Total em atraso: ${money(totalGeneral)}</h2>
+
+        <p>Quantidade de cobranças: ${pending.length}</p>
+
+        <p style="color:#777;font-size:12px">
+          Mensagem automática do sistema financeiro da Academia Tática de Combate.
+        </p>
+      </div>
+    `;
+
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: resendFrom,
+        to: [adminEmail],
+        subject: `Aviso financeiro - ${pending.length} cobrança(s) em atraso`,
+        html,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || "Erro ao enviar e-mail pelo Resend.",
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: "Aviso enviado ao administrador.",
+        totalPendencias: pending.length,
+        totalEmAtraso: totalGeneral,
+      }),
+      {
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
-
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: pending, error } = await supabase
-    .from("finance_entries")
-    .select("description,amount,entry_date,student_id,students(name)")
-    .eq("type", "pending")
-    .lt("entry_date", today)
-    .order("entry_date", { ascending: true });
-
-  if (error) return new Response(error.message, { status: 500 });
-
-  const rows = pending ?? [];
-  if (rows.length === 0) {
-    return new Response("Sem mensalidades vencidas; nenhum e-mail enviado.");
-  }
-
-  const total = rows.reduce((sum, item) => sum + Number(item.amount), 0);
-  const htmlEscapes: Record<string, string> = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  };
-  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character] ?? character);
-  const lines = rows.slice(0, 30).map((item) => {
-    const name = item.students?.name ?? "Aluno não identificado";
-    const due = new Date(item.entry_date + "T12:00:00").toLocaleDateString("pt-BR");
-    const amount = `R$ ${Number(item.amount).toFixed(2).replace(".", ",")}`;
-    return { text: `- ${name}: ${amount} (venc. ${due})`, html: `<tr><td>${escapeHtml(name)}</td><td>${due}</td><td>${amount}</td></tr>` };
-  });
-  const totalFormatted = `R$ ${total.toFixed(2).replace(".", ",")}`;
-  const text = [
-    "ACADEMIA TÁTICA DE COMBATE",
-    "",
-    "Aviso administrativo: mensalidades em atraso",
-    ...lines.map((line) => line.text),
-    "",
-    `Total pendente: ${totalFormatted}`,
-    "",
-    "E-mail enviado somente ao administrador.",
-  ].join("\n");
-  const html = `<main style="font-family:Arial,sans-serif;color:#202124;max-width:680px;margin:auto">
-    <h1 style="font-size:20px">ACADEMIA TÁTICA DE COMBATE</h1>
-    <p>Aviso administrativo: mensalidades em atraso</p>
-    <table style="border-collapse:collapse;width:100%">
-      <thead><tr><th style="text-align:left;border-bottom:1px solid #ddd;padding:8px">Aluno</th><th style="text-align:left;border-bottom:1px solid #ddd;padding:8px">Vencimento</th><th style="text-align:left;border-bottom:1px solid #ddd;padding:8px">Valor</th></tr></thead>
-      <tbody>${lines.map((line) => line.html).join("")}</tbody>
-    </table>
-    <p><strong>Total pendente: ${totalFormatted}</strong></p>
-    <small>E-mail enviado somente ao administrador.</small>
-  </main>`;
-
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [adminEmail], subject: "Mensalidades em atraso — Academia Tática de Combate", text, html }),
-  });
-
-  const result = await response.text();
-  return new Response(result || (response.ok ? "E-mail enviado ao administrador." : "Falha ao enviar e-mail."), {
-    status: response.ok ? 200 : 502,
-    headers: { "Content-Type": response.ok ? "application/json" : "text/plain; charset=utf-8" },
-  });
 });
