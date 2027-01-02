@@ -13,7 +13,43 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
+    // Teste manual de envio de e-mail
+    const requestBody = await req.json().catch(() => ({}));
 
+    if (requestBody.testEmail === true) {
+      const testResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [adminEmail],
+          subject: "Teste de e-mail - Academia Tática de Combate",
+          html: `
+            <h2>Academia Tática de Combate</h2>
+            <p>Teste de envio realizado com sucesso!</p>
+            <p>O sistema financeiro está conectado ao serviço de e-mail.</p>
+          `,
+        }),
+      });
+
+      const testResult = await testResponse.json();
+
+      if (!testResponse.ok) {
+        throw new Error(testResult.message || "Falha no envio pelo Resend.");
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "E-mail de teste enviado ao administrador.",
+          resend: testResult,
+        }),
+        { headers: { "Content-Type": "application/json" } },
+      );
+    }
     // Data atual no horário de Brasília
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Sao_Paulo",
