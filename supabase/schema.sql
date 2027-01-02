@@ -23,7 +23,9 @@ create table if not exists public.finance_entries (
   description text not null,
   amount numeric(10,2) not null check (amount > 0),
   entry_date date not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  auto_generated boolean not null default false,
+  cancelled_at timestamptz
 );
 
 alter table public.students enable row level security;

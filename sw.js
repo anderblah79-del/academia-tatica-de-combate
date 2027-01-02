@@ -1,4 +1,4 @@
-const CACHE='tatica-combate-v3';
+const CACHE='tatica-combate-v5';
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['./','./index.html','./styles.css','./app.js','./config.js','./manifest.webmanifest','./logo.png'])));
   self.skipWaiting();

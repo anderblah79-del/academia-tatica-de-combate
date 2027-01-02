@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
       .from("finance_entries")
       .select("description, amount, entry_date, category, students(name)")
       .eq("type", "pending")
+      .is("cancelled_at", null)
       .lt("entry_date", today)
       .order("entry_date", { ascending: true });
 
