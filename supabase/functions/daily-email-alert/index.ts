@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           from: resendFrom,
-          to: [adminEmail],
+          to: [anderblah79@gmail.com],
           subject: "Teste de e-mail - Academia Tática de Combate",
           html: `
             <h2>Academia Tática de Combate</h2>
